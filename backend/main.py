@@ -5,13 +5,14 @@ import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+load_dotenv()
+
 from flask import Flask, jsonify, request, send_from_directory, session
 from openai import APIConnectionError, APIStatusError, RateLimitError
 
 from .database import connection, init_db
 from .ai_brain import generate_response
-
-load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
@@ -120,7 +121,7 @@ def create_conversation():
 
     with connection() as conn:
         conn.execute(
-            "INSERT INTO conversations (id, title) VALUES (?, ?)",
+            "INSERT INTO conversations (id, title) VALUES (%s, %s)",
             (conversation_id, title),
         )
     return jsonify({"id": conversation_id, "title": title}), 201
@@ -136,7 +137,7 @@ def rename_conversation(conversation_id):
         return jsonify({"error": "A non-empty title is required."}), 400
     with connection() as conn:
         result = conn.execute(
-            "UPDATE conversations SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            "UPDATE conversations SET title = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             (title.strip()[:100], conversation_id),
         )
     if result.rowcount == 0:
@@ -149,7 +150,7 @@ def delete_conversation(conversation_id):
     if not login_required():
         return unauthorized()
     with connection() as conn:
-        result = conn.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
+        result = conn.execute("DELETE FROM conversations WHERE id = %s", (conversation_id,))
     if result.rowcount == 0:
         return jsonify({"error": "Conversation not found."}), 404
     return jsonify({"ok": True})
@@ -161,12 +162,12 @@ def get_messages(conversation_id):
         return unauthorized()
     with connection() as conn:
         exists = conn.execute(
-            "SELECT id FROM conversations WHERE id = ?", (conversation_id,)
+            "SELECT id FROM conversations WHERE id = %s", (conversation_id,)
         ).fetchone()
         if not exists:
             return jsonify({"error": "Conversation not found."}), 404
         rows = conn.execute(
-            "SELECT role, content, created_at FROM messages WHERE conversation_id = ? ORDER BY id",
+            "SELECT role, content, created_at FROM messages WHERE conversation_id = %s ORDER BY id",
             (conversation_id,),
         ).fetchall()
     return jsonify({"messages": [dict(row) for row in rows]})
@@ -188,33 +189,33 @@ def chat():
 
     with connection() as conn:
         exists = conn.execute(
-            "SELECT id FROM conversations WHERE id = ?", (conversation_id,)
+            "SELECT id FROM conversations WHERE id = %s", (conversation_id,)
         ).fetchone()
         if not exists:
             return jsonify({"error": "Conversation not found."}), 404
 
         previous = conn.execute(
-            "SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT ?",
+            "SELECT role, content FROM messages WHERE conversation_id = %s ORDER BY id DESC LIMIT %s",
             (conversation_id, max(2, min(100, int(os.getenv("MAX_HISTORY_MESSAGES", "40"))))),
         ).fetchall()
         history = [dict(row) for row in reversed(previous)]
 
         conn.execute(
-            "INSERT INTO messages (conversation_id, role, content) VALUES (?, 'user', ?)",
+            "INSERT INTO messages (conversation_id, role, content) VALUES (%s, 'user', %s)",
             (conversation_id, message.strip()),
         )
         conn.execute(
-            "UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            "UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             (conversation_id,),
         )
         count = conn.execute(
-            "SELECT COUNT(*) AS count FROM messages WHERE conversation_id = ?",
+            "SELECT COUNT(*) AS count FROM messages WHERE conversation_id = %s",
             (conversation_id,),
         ).fetchone()["count"]
         if count == 1:
             title = message.strip().replace("\n", " ")[:48]
             conn.execute(
-                "UPDATE conversations SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                "UPDATE conversations SET title = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
                 (title or "New chat", conversation_id),
             )
 
@@ -237,11 +238,11 @@ def chat():
 
     with connection() as conn:
         conn.execute(
-            "INSERT INTO messages (conversation_id, role, content) VALUES (?, 'assistant', ?)",
+            "INSERT INTO messages (conversation_id, role, content) VALUES (%s, 'assistant', %s)",
             (conversation_id, answer),
         )
         conn.execute(
-            "UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            "UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             (conversation_id,),
         )
 
