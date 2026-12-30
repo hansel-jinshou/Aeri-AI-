@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <title>Aeri — Your AI companion</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="/" aria-label="Aeri home">
+          <span class="brand-mark">a</span><span>Aeri</span>
+        </a>
+        <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close sidebar">×</button>
+      </div>
+      <button class="new-chat-button" id="newChatButton"><span>＋</span> New chat</button>
+      <div class="history-heading">YOUR CONVERSATIONS</div>
+      <nav class="conversation-list" id="conversationList" aria-label="Chat history"></nav>
+      <div class="sidebar-bottom">
+        <div class="profile-mark">A</div>
+        <div class="profile-copy"><strong>Aeri</strong><small>Personal AI assistant</small></div>
+        <button class="icon-button" id="logoutButton" title="Lock Aeri" aria-label="Lock Aeri">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="openSidebar" aria-label="Open sidebar">☰</button>
+        <div class="topbar-title"><span class="status-dot"></span><span id="topbarChatTitle">New conversation</span></div>
+        <div class="topbar-actions">
+          <button class="mode-button" id="adultModeButton" type="button" aria-pressed="false">18+ OFF</button>
+          <button class="icon-button" id="newChatTop" title="New chat" aria-label="New chat">＋</button>
+        </div>
+      </header>
+
+      <section class="chat-scroll" id="chatScroll">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb"><span>a</span></div>
+          <p class="eyebrow">YOUR SPACE TO THINK</p>
+          <h1>Hey, I'm Aeri<span class="accent">.</span></h1>
+          <p class="welcome-copy">A little curiosity can go a long way.<br>What would you like to explore today?</p>
+          <div class="prompt-grid">
+            <button class="prompt-card" data-prompt="Teach me JavaScript step by step."><span class="prompt-icon">⌘</span><strong>Learn something</strong><small>Explain a topic clearly</small></button>
+            <button class="prompt-card" data-prompt="Help me plan a game concept."><span class="prompt-icon">◇</span><strong>Build an idea</strong><small>Turn a concept into a plan</small></button>
+            <button class="prompt-card" data-prompt="Help me debug this code:"><span class="prompt-icon">⌁</span><strong>Fix some code</strong><small>Debug and improve a project</small></button>
+            <button class="prompt-card" data-prompt="Let's have a conversation."><span class="prompt-icon">✳</span><strong>Just talk</strong><small>Ask me anything</small></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="scroll-anchor" id="scrollAnchor"></div>
+      </section>
+
+      <footer class="composer-area">
+        <form class="composer" id="composerForm">
+          <textarea id="messageInput" rows="1" maxlength="20000" placeholder="Message Aeri..." aria-label="Message Aeri"></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+            <button class="send-button" id="sendButton" type="submit" aria-label="Send message"><span class="send-symbol">↑</span><span class="stop-symbol">■</span></button>
+          </div>
+        </form>
+        <p class="disclaimer">Aeri can make mistakes. Check important information.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <section class="login-screen hidden" id="loginScreen">
+    <div class="login-card">
+      <div class="brand-mark login-mark">a</div>
+      <p class="eyebrow">WELCOME BACK</p>
+      <h1>Unlock Aeri</h1>
+      <p>Enter your private access password to continue.</p>
+      <form id="loginForm">
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Access password">
+        <button class="login-submit" type="submit">Continue</button>
+        <p class="login-error" id="loginError"></p>
+      </form>
+    </div>
+  </section>
+  <section class="adult-gate hidden" id="adultGate" role="dialog" aria-modal="true" aria-labelledby="adultGateTitle">
+    <div class="adult-card">
+      <span class="adult-tag">AGE-RESTRICTED SETTING</span>
+      <h2 id="adultGateTitle">Enable 18+ Mode?</h2>
+      <p>This mode is intended only for adults. It allows more mature language, adult topics and consensual fictional adult roleplay. It does not remove provider rules or safety limits.</p>
+      <label class="adult-confirm"><input type="checkbox" id="adultConfirm"> I confirm that I am 18 or older.</label>
+      <div class="adult-actions">
+        <button type="button" class="adult-cancel" id="adultCancel">Cancel</button>
+        <button type="button" class="adult-enable" id="adultEnable" disabled>Enable 18+ Mode</button>
+      </div>
+      <p class="adult-note">You can switch back to Normal Mode at any time.</p>
+    </div>
+  </section>
+  <script src="/app.js" defer></script>
+</body>
+</html>
